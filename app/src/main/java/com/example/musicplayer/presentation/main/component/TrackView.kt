@@ -711,14 +711,14 @@ private fun TrackImage(
     ) {
     Box(
         modifier = Modifier
-            .padding(horizontal = 10.dp)
+            .padding(horizontal = 34.dp)
             .fillMaxWidth()
             .aspectRatio(1f)
     ) {
         AsyncImage(
             model = ImageRequest.Builder(LocalContext.current)
                 .data(url)
-                .allowHardware(false) // КРИТИЧНО ДЛЯ PALETTE API: разрешает чтение пикселей из памяти
+                .allowHardware(false)
                 .build(),
             contentDescription = null,
             contentScale = ContentScale.Crop,
