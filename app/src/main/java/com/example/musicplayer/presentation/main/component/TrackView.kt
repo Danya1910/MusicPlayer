@@ -60,6 +60,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -193,6 +194,12 @@ fun TrackView(
         currentQueue.indexOfFirst { it.id == track.id }.coerceAtLeast(0)
     }
 
+    val latestQueue by rememberUpdatedState(currentQueue)
+    val latestTrack by rememberUpdatedState(track)
+    val latestOnTrackClick by rememberUpdatedState(onTrackInQueueClick)
+
+    var isProgrammaticScroll by remember { mutableStateOf(false) }
+
     val pagerState = rememberPagerState(
         initialPage = currentIndex,
         pageCount = {
@@ -204,18 +211,54 @@ fun TrackView(
         snapshotFlow { pagerState.settledPage }
             .drop(1)
             .collect { page ->
-                if (page in currentQueue.indices) {
-                    val pageTrack = currentQueue[page]
-                    if (pageTrack.id != track.id) {
-                        onTrackInQueueClick(pageTrack)
+                if (isProgrammaticScroll) return@collect
+
+                val queue = latestQueue
+                val currentTrack = latestTrack
+                if (page in queue.indices) {
+                    val pageTrack = queue[page]
+                    if (pageTrack.id != currentTrack.id) {
+                        latestOnTrackClick(pageTrack)
                     }
                 }
             }
     }
 
-    LaunchedEffect(currentIndex) {
-        if (pagerState.currentPage != currentIndex && currentIndex in currentQueue.indices) {
-            pagerState.animateScrollToPage(currentIndex)
+    LaunchedEffect(track.id) {
+        val targetIndex = latestQueue.indexOfFirst { it.id == track.id }
+        val currentPage = pagerState.currentPage
+
+        if (targetIndex in latestQueue.indices && currentPage != targetIndex) {
+            isProgrammaticScroll = true
+            try {
+                if (kotlin.math.abs(targetIndex - currentPage) > 1) {
+                    val neighborIndex = if (targetIndex > currentPage) {
+                        targetIndex - 1
+                    } else {
+                        targetIndex + 1
+                    }
+                    pagerState.scrollToPage(neighborIndex)
+                }
+
+                pagerState.animateScrollToPage(
+                    page = targetIndex,
+                    animationSpec = tween(durationMillis = 350, easing = FastOutSlowInEasing)
+                )
+            } finally {
+                isProgrammaticScroll = false
+            }
+        }
+    }
+
+    LaunchedEffect(currentQueue) {
+        val targetIndex = currentQueue.indexOfFirst { it.id == latestTrack.id }
+        if (targetIndex in currentQueue.indices && pagerState.currentPage != targetIndex) {
+            isProgrammaticScroll = true
+            try {
+                pagerState.scrollToPage(targetIndex)
+            } finally {
+                isProgrammaticScroll = false
+            }
         }
     }
 
@@ -259,6 +302,7 @@ fun TrackView(
 
             HorizontalPager(
                 state = pagerState,
+                key = { page -> currentQueue.getOrNull(page)?.id ?: page },
                 modifier = Modifier.weight(1f)
             ) { page ->
 
