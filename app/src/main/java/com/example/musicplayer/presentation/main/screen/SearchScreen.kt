@@ -227,7 +227,7 @@ fun SearchScreen(
                             SearchGenreItem(
                                 title = "Post-Punk",
                                 color = Color(0xFF04064C),
-                                icon = R.drawable.emo_rap,
+                                icon = R.drawable.post_punk,
                                 onClick = {
                                     mainViewModel.playGenre(
                                         genreFilter = "Post-Punk",
