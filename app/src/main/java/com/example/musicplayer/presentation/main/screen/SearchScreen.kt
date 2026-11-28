@@ -224,7 +224,18 @@ fun SearchScreen(
                                 modifier = Modifier.weight(1f)
                             )
                             Spacer(modifier = Modifier.width(12.dp))
-                            Spacer(modifier = Modifier.weight(1f))
+                            SearchGenreItem(
+                                title = "Post-Punk",
+                                color = Color(0xFF04064C),
+                                icon = R.drawable.emo_rap,
+                                onClick = {
+                                    mainViewModel.playGenre(
+                                        genreFilter = "Post-Punk",
+                                        genreLabel = "Post-Punk",
+                                    )
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
                         }
                     }
                     item {
