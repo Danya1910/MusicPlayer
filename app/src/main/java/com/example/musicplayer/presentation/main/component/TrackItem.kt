@@ -128,7 +128,7 @@ fun TrackItem(
                 maxLines = 1,
                 modifier = Modifier
                     .basicMarquee()
-git agit             )
+            )
         }
         LoadIndicator(
             isLoaded = isLoaded,
