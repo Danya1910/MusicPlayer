@@ -1217,6 +1217,9 @@ private fun LyricsButton(
 ) {
     Box(
         modifier = Modifier
+            .padding(
+                horizontal = 24.dp
+            )
             .fillMaxWidth()
             .clip(
                 shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
