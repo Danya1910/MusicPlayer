@@ -12,6 +12,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +26,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -113,7 +115,8 @@ fun TrackItem(
                     fontWeight = FontWeight.Medium,
                     color = if(isThisTrackFocus) SpotifyGreen else White,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .basicMarquee()
                 )
             }
             Spacer(modifier = Modifier.height(5.dp))
@@ -123,8 +126,9 @@ fun TrackItem(
                 fontWeight = FontWeight.Medium,
                 color = Color(0xFFB3B3B3),
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+                modifier = Modifier
+                    .basicMarquee()
+git agit             )
         }
         LoadIndicator(
             isLoaded = isLoaded,
