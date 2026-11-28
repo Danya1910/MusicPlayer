@@ -156,7 +156,7 @@ fun QueueListSheet(
                     )
                     Spacer(modifier = Modifier.height(5.dp))
                     Text(
-                        text = "Playing + ${currentTrack?.title}",
+                        text = "Playing · ${currentTrack?.title}",
                         fontWeight = FontWeight.Medium,
                         fontSize = 15.sp,
                         color = Gray,
