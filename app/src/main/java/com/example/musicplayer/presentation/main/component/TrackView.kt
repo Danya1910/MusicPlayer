@@ -153,7 +153,7 @@ fun TrackView(
         )
     )
 
-    val hatTitle = when(trackOrigin) {
+    val hatTitle = when (trackOrigin) {
         is PlaybackOrigin.Album -> trackOrigin.albumTitle
         is PlaybackOrigin.Playlist -> trackOrigin.playlistTitle
         is PlaybackOrigin.Mix -> "Mix: ${trackOrigin.genre}"
@@ -284,9 +284,6 @@ fun TrackView(
                 .background(
                     brush = bgGradient,
                 )
-                .padding(
-                    horizontal = 24.dp
-                )
                 .statusBarsPadding()
                 .padding(top = 10.dp)
         ) {
@@ -309,7 +306,7 @@ fun TrackView(
                 val pageTrack = currentQueue.getOrNull(page) ?: return@HorizontalPager
                 val isCurrentPage = page == currentIndex
 
-                Column (
+                Column(
                     modifier = Modifier
                         .fillMaxSize()
                 ) {
@@ -330,12 +327,18 @@ fun TrackView(
                     AnimatedVisibility(
                         visible = isCurrentPage && lyrics != null,
                         enter = expandVertically(
-                            animationSpec = tween(durationMillis = 500, easing = FastOutSlowInEasing)
+                            animationSpec = tween(
+                                durationMillis = 500,
+                                easing = FastOutSlowInEasing
+                            )
                         ) + fadeIn(
                             animationSpec = tween(durationMillis = 500)
                         ),
                         exit = shrinkVertically(
-                            animationSpec = tween(durationMillis = 250, easing = FastOutSlowInEasing)
+                            animationSpec = tween(
+                                durationMillis = 250,
+                                easing = FastOutSlowInEasing
+                            )
                         ) + fadeOut(
                             animationSpec = tween(durationMillis = 200)
                         )
@@ -344,7 +347,11 @@ fun TrackView(
                         val currentLyrics = remember(lyrics) { lyrics }
                         if (currentLyrics != null) {
                             Box(
-                                modifier = Modifier.padding(vertical = 7.dp)
+                                modifier = Modifier
+                                    .padding(vertical = 7.dp)
+                                    .padding(
+                                        horizontal = 24.dp
+                                    )
                             ) {
                                 LyricsLinesRow(
                                     lyrics = currentLyrics.lines,
@@ -655,6 +662,7 @@ private fun PlayerHead(
     Row(
         modifier = Modifier
             .height(30.dp)
+            .padding(horizontal = 24.dp)
             .fillMaxWidth()
     ) {
         Icon(
@@ -741,6 +749,7 @@ private fun TrackInfoAndHeart(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .padding(horizontal = 24.dp)
     ) {
         Column(
             modifier = Modifier
@@ -936,6 +945,9 @@ private fun PlayerSlider(
 
     Column(
         modifier = modifier
+            .padding(
+                horizontal = 24.dp
+            )
     ) {
         Slider(
             value = sliderPosition,
@@ -1065,6 +1077,9 @@ private fun PlayerControl(
         horizontalArrangement = Arrangement.SpaceBetween,
         modifier = Modifier
             .fillMaxWidth()
+            .padding(
+                horizontal = 24.dp
+            )
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -1176,7 +1191,11 @@ private fun TrackUtilityBar(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.End,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(
+                horizontal = 24.dp
+            )
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_queue),
