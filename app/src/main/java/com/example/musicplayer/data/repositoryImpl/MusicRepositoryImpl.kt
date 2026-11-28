@@ -133,7 +133,6 @@ class MusicRepositoryImpl @Inject constructor(
 
             override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
                 _isShuffleModeEnabled.value = shuffleModeEnabled
-                syncQueueFromController()
             }
 
             override fun onRepeatModeChanged(repeatMode: Int) {
@@ -159,8 +158,15 @@ class MusicRepositoryImpl @Inject constructor(
                 }
             }
 
-            override fun onTimelineChanged(timeline: Timeline, reason: Int) {
-                syncQueueFromController()
+            override fun onEvents(player: Player, events: Player.Events) {
+                if (events.containsAny(
+                        Player.EVENT_TIMELINE_CHANGED,
+                        Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED,
+                        Player.EVENT_MEDIA_ITEM_TRANSITION
+                    )
+                ) {
+                    syncQueueFromController()
+                }
             }
         })
     }
@@ -282,7 +288,6 @@ class MusicRepositoryImpl @Inject constructor(
     override fun toggleShuffleMode() {
         mediaController?.let { player ->
             player.shuffleModeEnabled = !player.shuffleModeEnabled
-            syncQueueFromController()
         }
     }
 
