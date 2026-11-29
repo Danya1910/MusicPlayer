@@ -11,6 +11,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -65,6 +66,7 @@ import com.example.musicplayer.presentation.main.component.SearchGenreItem
 import com.example.musicplayer.presentation.main.component.TrackItem
 import com.example.musicplayer.presentation.main.state.SearchUiState
 import com.example.musicplayer.presentation.main.util.buildHighlightedText
+import com.example.musicplayer.presentation.main.util.shimmer
 import com.example.musicplayer.ui.theme.Black
 import com.example.musicplayer.ui.theme.DeepBlack
 import com.example.musicplayer.ui.theme.Gray
@@ -637,6 +639,9 @@ private fun SuggestionItem(
             ),
             fontWeight = FontWeight.Medium,
             fontSize = 16.sp,
+            maxLines = 1,
+            modifier = Modifier
+                .basicMarquee()
         )
         Spacer(modifier = Modifier.weight(1f))
         Icon(
