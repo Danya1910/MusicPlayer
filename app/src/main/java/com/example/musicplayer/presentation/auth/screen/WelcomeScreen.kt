@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -36,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.musicplayer.R
 import com.example.musicplayer.presentation.auth.AuthViewModel
@@ -45,6 +49,7 @@ import com.example.musicplayer.presentation.auth.component.NextButton
 import com.example.musicplayer.presentation.auth.component.SocialMediaAccountButton
 import com.example.musicplayer.presentation.auth.component.WelcomeButton
 import com.example.musicplayer.presentation.auth.component.WelcomeInputField
+import com.example.musicplayer.presentation.auth.component.WelcomePasswordField
 import com.example.musicplayer.presentation.auth.component.WelcomeTopBar
 import com.example.musicplayer.presentation.auth.state.AuthUiState
 import com.example.musicplayer.presentation.auth.util.GoogleAuthUiClient
@@ -84,7 +89,7 @@ fun WelcomeScreen(
 
     var email by remember { mutableStateOf("") }
     var name by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
+    val password = rememberTextFieldState()
 
     LaunchedEffect(uiState) {
         Log.d("AuthToast", "toast = $toast")
@@ -98,7 +103,7 @@ fun WelcomeScreen(
         if (pagerState.currentPage == 0) {
             email = ""
             name = ""
-            password = ""
+            password.clearText()
         }
     }
 
@@ -141,7 +146,7 @@ fun WelcomeScreen(
                                     }
                                     .onFailure { error ->
                                         Log.e("GoogleAuth", "Реальная ошибка:", error)
-                                        if (error !is androidx.credentials.exceptions.GetCredentialCancellationException) {
+                                        if (error !is GetCredentialCancellationException) {
                                             viewModel.onGoogleSignInError("Не удалось выбрать аккаунт Google")
                                         }
                                     }
@@ -166,7 +171,8 @@ fun WelcomeScreen(
                                     )
                                 }
                             }
-                        }
+                        },
+                        isSignUpMode = isSignUpMode,
                     )
 
                     "Name" -> NameStep(
@@ -191,7 +197,6 @@ fun WelcomeScreen(
 
                     "Password" -> PasswordStep(
                         password = password,
-                        onPasswordChange = { password = it },
                         onBackClick = {
                             coroutineScope.launch {
                                 pagerState.animateScrollToPage(pagerState.currentPage - 1)
@@ -206,13 +211,16 @@ fun WelcomeScreen(
                                     )
                                 } else {
                                     if (isSignUpMode) {
-                                        viewModel.signUp(email, password, name)
+                                        Log.d("password", password.text.toString())
+                                        viewModel.signUp(email, password.text.toString(), name)
                                     } else {
-                                        viewModel.signIn(email, password)
+                                        Log.d("password", password.text.toString())
+                                        viewModel.signIn(email, password.text.toString())
                                     }
                                 }
                             }
-                        }
+                        },
+                        isSignUpMode = isSignUpMode,
                     )
                 }
             }
@@ -323,6 +331,7 @@ private fun EmailStep(
     onEmailChange: (String) -> Unit,
     onBackClick: () -> Unit,
     onNextClick: () -> Unit,
+    isSignUpMode: Boolean,
 ) {
 
     val isNextClickable = Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()
@@ -363,7 +372,7 @@ private fun EmailStep(
             )
         }
         WelcomeTopBar(
-            title = "Create account",
+            title = if(isSignUpMode) "Create account" else "Sign in",
             onClick = {
                 onBackClick()
             },
@@ -431,13 +440,14 @@ private fun NameStep(
 
 @Composable
 private fun PasswordStep(
-    password: String,
-    onPasswordChange: (String) -> Unit,
+    password: TextFieldState,
     onBackClick: () -> Unit,
     onNextClick: () -> Unit,
+    isSignUpMode: Boolean,
 ) {
 
-    val isClickable = password.length >= 6 && !password.contains(Regex("\\s"))
+    val isClickable = password.text.toString().length >= 6 &&
+            !password.text.toString().contains(Regex("\\s"))
 
     val hazeState = remember { HazeState() }
 
@@ -460,11 +470,9 @@ private fun PasswordStep(
                     .padding(31.dp)
             )
             Spacer(modifier = Modifier.height(2.dp))
-            WelcomeInputField(
-                value = password,
+            WelcomePasswordField(
+                state = password,
                 hintText = "",
-                onValueChange = onPasswordChange,
-                isPassword = true,
             )
             Spacer(modifier = Modifier.height(62.dp))
             NextButton(
@@ -476,7 +484,7 @@ private fun PasswordStep(
 
         }
         WelcomeTopBar(
-            title = "Create account",
+            title = if(isSignUpMode) "Create account" else "Sign in",
             onClick = {
                 onBackClick()
             },
@@ -556,7 +564,8 @@ private fun WelcomeScreenPreview() {
                                     )
                                 }
                             }
-                        }
+                        },
+                        isSignUpMode = false,
                     )
 
                     "Name" -> NameStep(
@@ -579,25 +588,25 @@ private fun WelcomeScreenPreview() {
                         },
                     )
 
-                    "Password" -> PasswordStep(
-                        password = password,
-                        onPasswordChange = { password = it },
-                        onBackClick = {
-                            coroutineScope.launch {
-                                pagerState.animateScrollToPage(pagerState.currentPage - 1)
-                            }
-                        },
-                        onNextClick = {
-                            coroutineScope.launch {
-                                if (pagerState.currentPage < steps.size - 1) {
-                                    pagerState.animateScrollToPage(
-                                        page = pagerState.currentPage + 1,
-                                        animationSpec = tween(400)
-                                    )
-                                }
-                            }
-                        }
-                    )
+//                    "Password" -> PasswordStep(
+//                        password = password,
+//                        onPasswordChange = { password = it },
+//                        onBackClick = {
+//                            coroutineScope.launch {
+//                                pagerState.animateScrollToPage(pagerState.currentPage - 1)
+//                            }
+//                        },
+//                        onNextClick = {
+//                            coroutineScope.launch {
+//                                if (pagerState.currentPage < steps.size - 1) {
+//                                    pagerState.animateScrollToPage(
+//                                        page = pagerState.currentPage + 1,
+//                                        animationSpec = tween(400)
+//                                    )
+//                                }
+//                            }
+//                        }
+//                    )
                 }
             }
         }
