@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -77,6 +78,10 @@ fun WelcomeScreen(
 
     var isSignUpMode by remember { mutableStateOf(true) }
 
+    var navRequest by remember { mutableStateOf(0) }
+    var targetPage by remember { mutableStateOf(0) }
+
+
     val steps = remember(isSignUpMode) {
         if (isSignUpMode) {
             listOf("Welcome", "Email", "Name", "Password")
@@ -85,27 +90,30 @@ fun WelcomeScreen(
         }
     }
 
-    val pagerState = rememberPagerState(pageCount = { steps.size })
+    val pagerState = key(isSignUpMode, navRequest) {
+        rememberPagerState(
+            initialPage = targetPage,
+            pageCount = { steps.size }
+        )
+    }
 
     var email by remember { mutableStateOf("") }
     var name by remember { mutableStateOf("") }
     val password = rememberTextFieldState()
 
+    LaunchedEffect(isSignUpMode) {
+        email = ""
+        name = ""
+        password.clearText()
+    }
+
     LaunchedEffect(uiState) {
-        Log.d("AuthToast", "toast = $toast")
         if (uiState is AuthUiState.Success) {
             onAuthSuccess()
             viewModel.resetState()
         }
     }
 
-    LaunchedEffect(pagerState.currentPage) {
-        if (pagerState.currentPage == 0) {
-            email = ""
-            name = ""
-            password.clearText()
-        }
-    }
 
     Box(
         modifier = Modifier
@@ -128,15 +136,13 @@ fun WelcomeScreen(
                     "Welcome" -> WelcomeContent(
                         onSignUpClick = {
                             isSignUpMode = true
-                            coroutineScope.launch {
-                                pagerState.animateScrollToPage(1, animationSpec = tween(400))
-                            }
+                            targetPage = 1
+                            navRequest++
                         },
                         onLogInClick = {
                             isSignUpMode = false
-                            coroutineScope.launch {
-                                pagerState.animateScrollToPage(1, animationSpec = tween(400))
-                            }
+                            targetPage = 1
+                            navRequest++
                         },
                         onGoogleSignInClick = {
                             coroutineScope.launch {
@@ -159,7 +165,9 @@ fun WelcomeScreen(
                         onEmailChange = { email = it },
                         onBackClick = {
                             coroutineScope.launch {
-                                pagerState.animateScrollToPage(pagerState.currentPage - 1)
+                                if (pagerState.currentPage > 0) {
+                                    pagerState.animateScrollToPage(pagerState.currentPage - 1)
+                                }
                             }
                         },
                         onNextClick = {
@@ -180,7 +188,9 @@ fun WelcomeScreen(
                         onNameChange = { name = it },
                         onBackClick = {
                             coroutineScope.launch {
-                                pagerState.animateScrollToPage(pagerState.currentPage - 1)
+                                if (pagerState.currentPage > 0) {
+                                    pagerState.animateScrollToPage(pagerState.currentPage - 1)
+                                }
                             }
                         },
                         onNextClick = {
@@ -199,7 +209,9 @@ fun WelcomeScreen(
                         password = password,
                         onBackClick = {
                             coroutineScope.launch {
-                                pagerState.animateScrollToPage(pagerState.currentPage - 1)
+                                if (pagerState.currentPage > 0) {
+                                    pagerState.animateScrollToPage(pagerState.currentPage - 1)
+                                }
                             }
                         },
                         onNextClick = {
