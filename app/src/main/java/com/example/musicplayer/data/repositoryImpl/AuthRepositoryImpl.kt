@@ -3,6 +3,7 @@ package com.example.musicplayer.data.repositoryImpl
 import android.util.Log
 import com.example.musicplayer.domain.repository.AuthRepository
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -19,6 +20,13 @@ class AuthRepositoryImpl @Inject constructor(
         firebaseAuth.signInWithEmailAndPassword(email, password).await()
 
         Log.d("AuthRepository", "Вход успешен")
+    }
+
+    override suspend fun signInWithGoogle(idToken: String): Result<Unit> = runCatching {
+        val credential = GoogleAuthProvider.getCredential(idToken, null)
+        firebaseAuth.signInWithCredential(credential).await()
+
+        Log.d("AuthRepository", "Вход/регистрация через Google успешны")
     }
 
     override suspend fun signUp(
