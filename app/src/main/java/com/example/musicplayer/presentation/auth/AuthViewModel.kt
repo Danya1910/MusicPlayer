@@ -58,6 +58,38 @@ class AuthViewModel @Inject constructor(
         }
     }
 
+    fun signInWithGoogle(
+        idToken: String
+    ) {
+        viewModelScope.launch {
+            _uiState.value = AuthUiState.Loading
+
+            authRepository.get().signInWithGoogle(idToken = idToken)
+                .onSuccess {
+                    _uiState.value = AuthUiState.Success
+                }
+                .onFailure { exception ->
+                    _uiState.value = AuthUiState.Error(
+                        exception.toUserMessage()
+                    )
+                    _toast.value= AuthToastData(
+                        title = "Error",
+                        message = exception.toUserMessage(),
+                        type = ToastType.ERROR,
+                    )
+                }
+        }
+    }
+
+    fun onGoogleSignInError(message: String) {
+        _uiState.value = AuthUiState.Error(message)
+        _toast.value= AuthToastData(
+            title = "Error",
+            message = message,
+            type = ToastType.ERROR,
+        )
+    }
+
     fun signUp(
         email: String,
         password: String,
