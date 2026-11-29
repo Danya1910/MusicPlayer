@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -46,6 +47,7 @@ import com.example.musicplayer.presentation.auth.component.WelcomeButton
 import com.example.musicplayer.presentation.auth.component.WelcomeInputField
 import com.example.musicplayer.presentation.auth.component.WelcomeTopBar
 import com.example.musicplayer.presentation.auth.state.AuthUiState
+import com.example.musicplayer.presentation.auth.util.GoogleAuthUiClient
 import com.example.musicplayer.ui.theme.DeepBlack
 import com.example.musicplayer.ui.theme.SpotifyGreen
 import com.example.musicplayer.ui.theme.White
@@ -58,6 +60,9 @@ fun WelcomeScreen(
     viewModel: AuthViewModel,
     onAuthSuccess: () -> Unit,
 ) {
+
+    val context = LocalContext.current
+    val googleAuthUiClient = remember { GoogleAuthUiClient(context) }
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -126,6 +131,20 @@ fun WelcomeScreen(
                             isSignUpMode = false
                             coroutineScope.launch {
                                 pagerState.animateScrollToPage(1, animationSpec = tween(400))
+                            }
+                        },
+                        onGoogleSignInClick = {
+                            coroutineScope.launch {
+                                googleAuthUiClient.getGoogleIdToken()
+                                    .onSuccess { idToken ->
+                                        viewModel.signInWithGoogle(idToken)
+                                    }
+                                    .onFailure { error ->
+                                        Log.e("GoogleAuth", "Реальная ошибка:", error)
+                                        if (error !is androidx.credentials.exceptions.GetCredentialCancellationException) {
+                                            viewModel.onGoogleSignInError("Не удалось выбрать аккаунт Google")
+                                        }
+                                    }
                             }
                         }
                     )
@@ -220,6 +239,7 @@ fun WelcomeScreen(
 private fun WelcomeContent(
     onLogInClick: () -> Unit,
     onSignUpClick: () -> Unit,
+    onGoogleSignInClick: () -> Unit,
 ) {
     Box(
         contentAlignment = Alignment.TopCenter,
@@ -269,7 +289,9 @@ private fun WelcomeContent(
             SocialMediaAccountButton(
                 icon = R.drawable.ic_google_logo,
                 text = "Countinue with Google",
-                onClick = {}
+                onClick = {
+                    onGoogleSignInClick()
+                }
             )
             Spacer(modifier = Modifier.height(12.dp))
             SocialMediaAccountButton(
@@ -513,7 +535,8 @@ private fun WelcomeScreenPreview() {
                             coroutineScope.launch {
                                 pagerState.animateScrollToPage(1, animationSpec = tween(400))
                             }
-                        }
+                        },
+                        onGoogleSignInClick = {}
                     )
 
                     "Email" -> EmailStep(
