@@ -286,6 +286,7 @@ fun TrackView(
                 )
                 .statusBarsPadding()
                 .padding(top = 10.dp)
+                .navigationBarsPadding()
         ) {
             PlayerHead(
                 onCancelClick = {
