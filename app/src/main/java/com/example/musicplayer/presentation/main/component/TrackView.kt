@@ -660,6 +660,7 @@ private fun PlayerHead(
 ) {
 
     Row(
+        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .height(30.dp)
             .padding(horizontal = 24.dp)
