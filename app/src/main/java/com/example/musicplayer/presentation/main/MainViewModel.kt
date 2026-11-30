@@ -13,6 +13,7 @@ import com.example.musicplayer.domain.model.PlayList
 import com.example.musicplayer.domain.model.PlaybackOrigin
 import com.example.musicplayer.domain.model.Track
 import com.example.musicplayer.domain.model.User
+import com.example.musicplayer.domain.repository.AudioOutputRepository
 import com.example.musicplayer.domain.repository.AuthRepository
 import com.example.musicplayer.domain.repository.FileRepository
 import com.example.musicplayer.domain.repository.MusicRepository
@@ -54,9 +55,18 @@ class MainViewModel @Inject constructor(
     private val musicRepository: MusicRepository,
     private val fileRepository: FileRepository,
     private val userRepository: UserRepository,
+    private val audioOutputRepository: AudioOutputRepository,
 ) : ViewModel() {
 
     val downloads: StateFlow<Map<String, DownloadProgress>> = fileRepository.downloads
+
+    val isBluetoothConnected: StateFlow<Boolean> = audioOutputRepository
+        .observeBluetoothHeadsetConnection()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = audioOutputRepository.isBluetoothHeadsetConnect()
+        )
 
     val isSleepTimerActive: StateFlow<Boolean> =
         combine(
