@@ -87,6 +87,7 @@ fun MainRootPagerScreen(
 
     val upcomingTracks by mainViewModel.upcomingTracks.collectAsStateWithLifecycle()
     val currentQueue by mainViewModel.currentQueue.collectAsStateWithLifecycle()
+    val isBluetoothConnected by mainViewModel.isBluetoothConnected.collectAsStateWithLifecycle()
 
     val downloads by mainViewModel.downloads.collectAsStateWithLifecycle()
 
@@ -235,6 +236,7 @@ fun MainRootPagerScreen(
                             playbackOrigin = PlaybackOrigin.Unknown,
                         )
                     },
+                    isBluetoothConnected = isBluetoothConnected,
                 )
             }
         }
@@ -447,7 +449,7 @@ fun MainRootPagerScreen(
                             Toast.makeText(
                                 context, message, Toast.LENGTH_SHORT
                             ).show()
-                        }
+                        },
                     )
 
                 }
