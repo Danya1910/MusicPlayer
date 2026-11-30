@@ -1,6 +1,11 @@
 package com.example.musicplayer.presentation.main.component
 
 import android.graphics.Bitmap
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
@@ -60,7 +65,8 @@ fun NowPlayingBar(
     onBitmapLoaded: (Bitmap) -> Unit,
     currentQueue: List<Track>,
     onTrackInQueueClick: (Track) -> Unit,
-    ) {
+    isBluetoothConnected: Boolean,
+) {
 
     val totalDurationSeconds = (duration / 1000).coerceAtLeast(0)
     val currentPosSeconds = (currentPosition / 1000).coerceAtLeast(0)
@@ -109,7 +115,7 @@ fun NowPlayingBar(
             .background(
                 color = bgColor,
             )
-            .clickable{
+            .clickable {
                 onCardClick()
             }
     ) {
@@ -174,23 +180,31 @@ fun NowPlayingBar(
                 }
             }
             Spacer(modifier = Modifier.width(10.dp))
-            Icon(
-                painter = painterResource(R.drawable.ic_bluetooth_bold),
-                contentDescription = null,
-                tint = SpotifyGreen,
-                modifier = Modifier.size(24.dp)
-            )
+            AnimatedVisibility(
+                visible = isBluetoothConnected,
+                enter = slideInHorizontally(initialOffsetX = { fullWidth -> fullWidth }) + fadeIn(),
+                exit = slideOutHorizontally(targetOffsetX = { fullWidth -> fullWidth }) + fadeOut()
+            ) {
+                Icon(
+                    painter = painterResource(
+                        R.drawable.ic_bluetooth_bold),
+                    contentDescription = null,
+                    tint = SpotifyGreen,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
             Spacer(modifier = Modifier.width(20.dp))
             Icon(
                 painter = painterResource(
-                    if(isPlaying) R.drawable.ic_pause
-                    else R.drawable.ic_play),
+                    if (isPlaying) R.drawable.ic_pause
+                    else R.drawable.ic_play
+                ),
                 contentDescription = null,
                 tint = White,
                 modifier = Modifier
                     .width(16.dp)
                     .height(22.dp)
-                    .clickable{
+                    .clickable {
                         onPlayPauseClick()
                     }
             )
