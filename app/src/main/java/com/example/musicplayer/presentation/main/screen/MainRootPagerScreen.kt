@@ -272,6 +272,10 @@ fun MainRootPagerScreen(
                 scrimColor = Color.Transparent,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(
+                        bottom = 10.dp
+                    )
             ) {
 
                 currentInfoToShow?.let {
@@ -327,6 +331,10 @@ fun MainRootPagerScreen(
                 scrimColor = Color.Transparent,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(
+                        bottom = 10.dp
+                    )
             ) {
                 SleepTimerWidget(
                     onTimeClick = { minutes ->
@@ -350,7 +358,8 @@ fun MainRootPagerScreen(
                 dragHandle = null,
                 scrimColor = DeepBlack.copy(alpha = 0.5f),
                 contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier
+                    .fillMaxSize()
             ) {
                 currentTrack?.let { track ->
                     TrackView(
@@ -464,7 +473,12 @@ fun MainRootPagerScreen(
                 dragHandle = null,
                 scrimColor = DeepBlack.copy(alpha = 0.5f),
                 contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier
+                    .fillMaxSize()
+                    .navigationBarsPadding()
+                    .padding(
+                        bottom = 10.dp
+                    )
             ) {
                 currentTrackForAdd?.let {
                     AddTrackToPlayListWidget(
@@ -508,7 +522,12 @@ fun MainRootPagerScreen(
                 dragHandle = null,
                 scrimColor = DeepBlack.copy(alpha = 0.5f),
                 contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier
+                    .fillMaxSize()
+                    .navigationBarsPadding()
+                    .padding(
+                        bottom = 10.dp
+                    )
             ) {
                 currentTrackForAdd?.let { track ->
                     PlayListNameInput(
