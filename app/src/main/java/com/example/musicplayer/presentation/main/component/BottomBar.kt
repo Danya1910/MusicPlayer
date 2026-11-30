@@ -60,8 +60,8 @@ fun BottomBar(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .height(85.dp)
             .navigationBarsPadding()
+            .height(85.dp)
             .background(color = DeepBlack)
     ) {
         bottomBarItems.forEach { item ->
@@ -110,7 +110,6 @@ private fun BottomBarItem(
             .clickable{
                 onClick()
             }
-            .navigationBarsPadding()
     ) {
         Column(
             verticalArrangement = Arrangement.Center,
