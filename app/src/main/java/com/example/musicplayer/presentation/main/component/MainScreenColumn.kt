@@ -96,7 +96,7 @@ fun MainScreenColumn(
         item {
             if(playerState.currentTrack != null) {
                 Box(
-                    modifier = Modifier.height(30.dp)
+                    modifier = Modifier.height(20.dp)
                 )
             }
         }
