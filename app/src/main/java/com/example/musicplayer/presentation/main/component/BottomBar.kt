@@ -61,6 +61,7 @@ fun BottomBar(
         modifier = Modifier
             .fillMaxWidth()
             .height(85.dp)
+            .navigationBarsPadding()
             .background(color = DeepBlack)
     ) {
         bottomBarItems.forEach { item ->
