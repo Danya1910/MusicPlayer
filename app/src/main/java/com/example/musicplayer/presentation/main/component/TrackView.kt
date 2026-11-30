@@ -476,6 +476,10 @@ fun TrackView(
                 scrimColor = Color.Transparent,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(
+                        bottom = 10.dp
+                    )
             ) {
 
                 track.let {
@@ -575,6 +579,10 @@ fun TrackView(
                 dragHandle = null,
                 modifier = Modifier
                     .padding(horizontal = 12.dp)
+                    .navigationBarsPadding()
+                    .padding(
+                        bottom = 10.dp
+                    )
             ) {
                 QueueListSheet(
                     currentTrack = playerState.currentTrack,
