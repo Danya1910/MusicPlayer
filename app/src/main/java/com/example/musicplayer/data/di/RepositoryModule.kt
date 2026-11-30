@@ -55,13 +55,5 @@ abstract class RepositoryModule {
         searchRepository: SearchRepositoryImpl
     ) : SearchRepository
 
-    @Binds
-    @Singleton
-    fun provideAudioOutputRepository(
-        @ApplicationContext context: Context
-    ): AudioOutputRepository {
-        return AudioOutputRepositoryImpl(context)
-    }
-
 
 }
