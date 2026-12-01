@@ -41,7 +41,3 @@
 Буду рад фидбеку и предложениям!
 * **GitHub:** [@Danya1910](https://github.com/Danya1910)
 * **Telegram:** [@khowha]([https://t.me](https://t.me/khowha))
-
-
-
-init
